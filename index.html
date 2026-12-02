@@ -155,7 +155,7 @@ try {
   .menu .sep { height: 1px; background: var(--line); margin: 5px 4px; }
   .menu .lbl { padding: 6px 10px 3px; font-size: .72rem; color: var(--muted); }
 
-  .side-foot { padding: 10px 12px 14px; border-top: 1px solid var(--line); flex: none; display: flex; gap: 8px; align-items: center; }
+  .side-foot { padding: 10px 12px 14px; border-top: 1px solid var(--line); flex: none; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .discord {
     flex: 1; display: flex; align-items: center; justify-content: center; gap: 10px; min-width: 0;
     padding: 11px 14px; border-radius: 12px; text-decoration: none; font-size: .95rem; font-weight: 500;
@@ -424,6 +424,7 @@ try {
     </div>
     <div class="chat-list" id="chatList"></div>
     <div class="side-foot">
+      <div id="acctSlot" hidden></div>
       <a class="discord" href="https://discord.gg/4GU26bkYdm" target="_blank" rel="noopener" data-ic="discord"><span>Join the Discord</span></a>
       <button class="icon-btn" id="settingsBtn" type="button" title="Settings" data-ic="sliders"></button>
     </div>
@@ -491,7 +492,7 @@ try {
 // Leave empty to run in preview mode with no AI behind it.
 const WORKER_URL = "https://eevee.minecraftmobileexplorer.workers.dev/";
 
-const APP_VERSION = "v1.4.3";
+const APP_VERSION = "v1.4.4";
 const KEY = "eevee_chats_v2";
 const OLD_KEY = "eevee_chat_v1";
 const SIDE_KEY = "eevee_side";
