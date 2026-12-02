@@ -8,6 +8,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+<script>
+// apply saved theme before first paint (no flash)
+try {
+  var s = JSON.parse(localStorage.getItem("eevee_settings")) || {};
+  var t = s.theme === "system" ? (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark") : (s.theme || "dark");
+  document.documentElement.dataset.theme = t;
+} catch (e) {}
+</script>
 <style>
   :root {
     --g-950: #04150c;
@@ -24,6 +32,32 @@
     --muted: #8fbfa5;
     --side: #031009;
     --line: rgba(126,226,168,.10);
+    --menu-bg: #0a2a1b;
+    --menu-bd: rgba(126,226,168,.2);
+    --ph: #5f8672;
+    --row-ink: #cfeedd;
+    color-scheme: dark;
+  }
+  html[data-theme="light"] {
+    --g-950: #f2faf5;
+    --g-900: #ffffff;
+    --g-800: #dcf2e5;
+    --g-700: #b9dfc9;
+    --g-600: #2f9a62;
+    --g-500: #2aa166;
+    --g-400: #1f9d5c;
+    --g-300: #17804a;
+    --g-200: #0f6a3c;
+    --g-100: #0a3d24;
+    --ink: #0c2a1b;
+    --muted: #4f7a63;
+    --side: #e6f4ec;
+    --line: rgba(10,60,35,.12);
+    --menu-bg: #ffffff;
+    --menu-bd: rgba(10,60,35,.18);
+    --ph: #7a9b88;
+    --row-ink: #1c4430;
+    color-scheme: light;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; }
@@ -68,7 +102,7 @@
     border-radius: 10px; padding: 9px 12px; color: var(--ink); font: inherit; font-size: .92rem; outline: 0;
   }
   .search-wrap input:focus { border-color: var(--g-400); }
-  .search-wrap input::placeholder { color: #5f8672; }
+  .search-wrap input::placeholder { color: var(--ph); }
 
   .chat-list { flex: 1; overflow-y: auto; padding: 10px 0 16px; }
   .chat-list::-webkit-scrollbar { width: 8px; }
@@ -81,13 +115,14 @@
   }
   .sec-btn:hover { background: rgba(63,191,127,.16); color: var(--g-100); }
   .sec-btn .ic { width: 16px; height: 16px; }
-  .chat-empty { padding: 14px 22px; font-size: .9rem; color: #5f8672; }
+  .chat-empty { padding: 14px 22px; font-size: .9rem; color: var(--ph); }
   .chat-row {
     display: flex; align-items: center; gap: 4px; margin: 1px 8px; padding: 0 4px 0 12px;
-    height: 40px; border-radius: 10px; cursor: pointer; color: #cfeedd;
+    height: 40px; border-radius: 10px; cursor: pointer; color: var(--row-ink);
   }
   .chat-row:hover, .chat-row.menu-open { background: rgba(63,191,127,.08); }
   .chat-row.active { background: rgba(63,191,127,.16); color: #fff; }
+  html[data-theme="light"] .chat-row.active { color: var(--g-100); }
   .chat-row .t { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: .95rem; }
   .chat-row .more {
     width: 30px; height: 30px; border-radius: 8px; border: 0; background: transparent; color: var(--muted);
@@ -101,9 +136,9 @@
 
   .menu {
     position: fixed; z-index: 60; min-width: 176px; max-width: 260px; max-height: 70vh; overflow-y: auto;
-    background: #0a2a1b;
-    border: 1px solid rgba(126,226,168,.2); border-radius: 14px; padding: 6px;
-    box-shadow: 0 14px 40px rgba(0,0,0,.55);
+    background: var(--menu-bg);
+    border: 1px solid var(--menu-bd); border-radius: 14px; padding: 6px;
+    box-shadow: 0 14px 40px rgba(0,0,0,.35);
   }
   .menu button {
     display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 10px; border: 0;
@@ -112,13 +147,14 @@
   .menu button span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .menu button:hover { background: rgba(63,191,127,.14); }
   .menu button.danger { color: #ff9d9d; }
+  html[data-theme="light"] .menu button.danger { color: #c0392b; }
   .menu .ic { width: 17px; height: 17px; }
-  .menu .sep { height: 1px; background: rgba(126,226,168,.14); margin: 5px 4px; }
+  .menu .sep { height: 1px; background: var(--line); margin: 5px 4px; }
   .menu .lbl { padding: 6px 10px 3px; font-size: .72rem; color: var(--muted); }
 
-  .side-foot { padding: 10px 12px 14px; border-top: 1px solid var(--line); flex: none; }
+  .side-foot { padding: 10px 12px 14px; border-top: 1px solid var(--line); flex: none; display: flex; gap: 8px; align-items: center; }
   .discord {
-    display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%;
+    flex: 1; display: flex; align-items: center; justify-content: center; gap: 10px; min-width: 0;
     padding: 11px 14px; border-radius: 12px; text-decoration: none; font-size: .95rem; font-weight: 500;
     color: #fff; background: #5865f2; transition: filter .15s, transform .12s;
   }
@@ -142,7 +178,7 @@
   .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--g-400); box-shadow: 0 0 8px var(--g-400); }
   .dot.off { background: #6b8f7c; box-shadow: none; }
 
-  #log { flex: 1; overflow-y: auto; display: flex; flex-direction: column; scroll-behavior: smooth; }
+  #log { flex: 1; overflow-y: auto; display: flex; flex-direction: column; }
   #log::-webkit-scrollbar { width: 10px; }
   #log::-webkit-scrollbar-thumb { background: var(--g-700); border-radius: 8px; border: 2px solid transparent; background-clip: content-box; }
   .thread {
@@ -156,6 +192,7 @@
   .empty { display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center; }
   .empty-logo { width: 84px; height: 84px; object-fit: contain; mix-blend-mode: screen; }
   .empty h2 { font-family: 'Fraunces', serif; font-weight: 700; font-size: 2.1rem; letter-spacing: -.01em; }
+  html[data-theme="light"] .empty-logo, html[data-theme="light"] .mini { mix-blend-mode: multiply; filter: invert(1) hue-rotate(180deg); }
   .chips { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; max-width: 560px; }
   .chip {
     background: rgba(63,191,127,.07); color: var(--g-200);
@@ -177,7 +214,7 @@
     letter-spacing: -.01em; overflow-wrap: anywhere;
   }
   .proj-label { font-size: .8rem; color: var(--muted); font-weight: 500; margin: 0 0 8px 4px; }
-  .proj-hint { font-size: .8rem; color: #5f8672; margin: 6px 0 0 4px; }
+  .proj-hint { font-size: .8rem; color: var(--ph); margin: 6px 0 0 4px; }
   textarea.instr {
     flex: none; width: 100%; min-height: 130px; max-height: none; resize: vertical;
     background: var(--g-900); border: 1px solid rgba(126,226,168,.18); border-radius: 16px;
@@ -191,7 +228,7 @@
     background: rgba(63,191,127,.05); border: 1px solid var(--line); border-radius: 14px;
   }
   .proj-chats .chat-row:hover { background: rgba(63,191,127,.12); }
-  .proj-none { padding: 18px 4px; color: #5f8672; font-size: .92rem; }
+  .proj-none { padding: 18px 4px; color: var(--ph); font-size: .92rem; }
 
   /* messages */
   .msg { display: flex; gap: 14px; animation: pop .22s ease-out; }
@@ -199,19 +236,37 @@
   .mini { width: 34px; height: 34px; flex: none; background: url("logo.png") center / contain no-repeat; mix-blend-mode: screen; }
   .msg.bot .content { flex: 1; min-width: 0; }
   .bubble { line-height: 1.7; font-size: 1rem; overflow-wrap: anywhere; min-width: 0; }
+  .ucol { display: flex; flex-direction: column; align-items: flex-end; max-width: 80%; min-width: 0; }
   .msg.user .bubble {
     background: var(--g-800); border: 1px solid var(--line); padding: 10px 18px;
-    border-radius: 22px; max-width: 80%; white-space: pre-wrap;
+    border-radius: 22px; max-width: 100%; white-space: pre-wrap;
   }
+  .uimg { display: block; max-width: 240px; max-height: 200px; border-radius: 12px; margin: 4px 0 8px; object-fit: cover; }
+  .imgnote { font-size: .82rem; color: var(--muted); margin-bottom: 4px; }
+  .uact { margin-top: 2px; opacity: .55; transition: opacity .15s; }
+  .ucol:hover .uact { opacity: 1; }
   .msg.bot .bubble { padding: 3px 0 0; white-space: normal; }
   .bubble.err { color: #ffc4c4; border-left: 3px solid rgba(255,140,140,.5); padding-left: 12px !important; }
-  .retry {
+  html[data-theme="light"] .bubble.err { color: #a02a2a; }
+  .retry, .ebtn {
     margin-top: 10px; background: transparent; border: 1px solid rgba(126,226,168,.25); color: var(--g-200);
     border-radius: 999px; padding: 6px 14px; font-size: .85rem; cursor: pointer;
   }
-  .retry:hover { background: rgba(63,191,127,.14); }
+  .retry:hover, .ebtn:hover { background: rgba(63,191,127,.14); }
+  .ebtn.danger { color: #ff9d9d; border-color: rgba(255,140,140,.4); }
+  html[data-theme="light"] .ebtn.danger { color: #b03030; }
+  .ebtn.primary { background: linear-gradient(135deg, var(--g-300), var(--g-500)); color: var(--g-950); border-color: transparent; }
+
+  .edit-box { width: 100%; display: flex; flex-direction: column; align-items: flex-end; }
+  textarea.edit-ta {
+    flex: none; width: 100%; min-height: 90px; max-height: 260px; resize: vertical;
+    background: var(--g-900); border: 1px solid var(--g-400); border-radius: 16px; padding: 12px 16px;
+    font-size: 1rem; line-height: 1.5;
+  }
+  .edit-btns { display: flex; gap: 8px; }
 
   .actions { display: flex; gap: 2px; margin-top: 8px; color: var(--muted); }
+  .msg.streaming .actions { display: none; }
   .act {
     width: 34px; height: 34px; border-radius: 9px; border: 0; background: transparent; color: inherit;
     display: grid; place-items: center; cursor: pointer; transition: background .15s, color .15s;
@@ -247,7 +302,20 @@
     background: rgba(0,0,0,.38); color: var(--g-200); padding: 1px 6px; border-radius: 6px; font-size: .88em;
     font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   }
-  .code { margin: .7em 0 .9em; border: 1px solid rgba(126,226,168,.16); border-radius: 14px; overflow: hidden; background: #03110a; }
+  html[data-theme="light"] .bubble :not(pre) > code { background: rgba(10,60,35,.08); }
+
+  /* tables */
+  .tbl { overflow-x: auto; margin: .7em 0 .9em; border: 1px solid rgba(126,226,168,.16); border-radius: 12px; }
+  .tbl table { border-collapse: collapse; width: 100%; font-size: .93rem; line-height: 1.5; }
+  .tbl th, .tbl td { padding: 8px 12px; border-bottom: 1px solid var(--line); text-align: left; }
+  .tbl th { background: rgba(63,191,127,.10); color: var(--g-100); font-weight: 600; white-space: nowrap; }
+  .tbl tr:last-child td { border-bottom: 0; }
+
+  /* code blocks stay dark in both themes */
+  .code {
+    --g-100: #e3fbed; --g-200: #b7f2cf; --muted: #8fbfa5;
+    margin: .7em 0 .9em; border: 1px solid rgba(126,226,168,.16); border-radius: 14px; overflow: hidden; background: #03110a; color: #e3fbed;
+  }
   .code-bar {
     display: flex; justify-content: space-between; align-items: center;
     padding: 7px 10px 7px 16px; background: rgba(63,191,127,.10);
@@ -260,21 +328,35 @@
   .copy:hover { background: rgba(63,191,127,.16); }
   .code pre { margin: 0; padding: 14px 16px; overflow-x: auto; font-size: .88rem; line-height: 1.6; }
   .code pre code { background: none; padding: 0; color: var(--g-100); font-size: inherit; white-space: pre; }
+  .tk-c { color: #6f9c85; font-style: italic; }
+  .tk-s { color: #f2cf7a; }
+  .tk-n { color: #ff9f7a; }
+  .tk-k { color: #8ec5ff; }
 
   /* ============ COMPOSER ============ */
   .composer { padding: 6px 20px 0; flex: none; }
+  .strip { max-width: 780px; margin: 0 auto 8px; padding: 0 6px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .strip[hidden] { display: none; }
+  .thumb { position: relative; width: 62px; height: 62px; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; border-radius: 12px; border: 1px solid rgba(126,226,168,.25); }
+  .thumb .x {
+    position: absolute; top: -6px; right: -6px; width: 20px; height: 20px; border-radius: 50%; border: 0;
+    background: #0a2a1b; color: #fff; font-size: .8rem; line-height: 1; cursor: pointer; display: grid; place-items: center;
+    box-shadow: 0 2px 6px rgba(0,0,0,.4);
+  }
   form {
-    max-width: 780px; margin: 0 auto; display: flex; gap: 10px; align-items: flex-end;
+    max-width: 780px; margin: 0 auto; display: flex; gap: 6px; align-items: flex-end;
     background: var(--g-900); border: 1px solid rgba(126,226,168,.18);
-    border-radius: 28px; padding: 8px 8px 8px 22px;
+    border-radius: 28px; padding: 8px 8px 8px 10px;
     transition: border-color .15s, box-shadow .15s;
   }
   form:focus-within { border-color: var(--g-400); box-shadow: 0 0 0 4px rgba(63,191,127,.12); }
+  form .attach { width: 42px; height: 42px; border-radius: 50%; }
   textarea {
     flex: 1; background: transparent; border: 0; outline: 0; resize: none;
     color: var(--ink); font: inherit; font-size: 1rem; line-height: 1.5; max-height: 160px; padding: 10px 0;
   }
-  textarea::placeholder { color: #5f8672; }
+  textarea::placeholder { color: var(--ph); }
   button.send {
     width: 42px; height: 42px; border-radius: 50%; border: 0; cursor: pointer; flex: none;
     background: linear-gradient(135deg, var(--g-300), var(--g-500)); color: var(--g-950);
@@ -283,7 +365,29 @@
   button.send:hover:not(:disabled) { transform: scale(1.06); filter: brightness(1.1); }
   button.send:disabled { opacity: .35; cursor: not-allowed; }
   button.send .ic { width: 20px; height: 20px; stroke-width: 2.4; }
-  .foot { text-align: center; font-size: .74rem; color: #5f8672; padding: 10px 0 14px; }
+  .foot { text-align: center; font-size: .74rem; color: var(--ph); padding: 10px 0 14px; }
+
+  /* ============ SETTINGS MODAL ============ */
+  .modal { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; background: rgba(0,0,0,.6); padding: 16px; }
+  .modal[hidden] { display: none; }
+  .modal-card {
+    width: min(500px, 100%); max-height: 90vh; overflow-y: auto; background: var(--g-950);
+    border: 1px solid rgba(126,226,168,.22); border-radius: 22px; padding: 20px 22px 24px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.5);
+  }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .modal-head h3 { font-family: 'Fraunces', serif; font-size: 1.4rem; }
+  .field { margin-top: 18px; }
+  .field > label { display: block; font-size: .8rem; color: var(--muted); font-weight: 500; margin: 0 0 8px 4px; }
+  .seg { display: flex; gap: 6px; }
+  .seg button {
+    flex: 1; padding: 9px; border-radius: 10px; border: 1px solid rgba(126,226,168,.2);
+    background: transparent; cursor: pointer; font-size: .92rem;
+  }
+  .seg button:hover { background: rgba(63,191,127,.1); }
+  .seg button.on { background: rgba(63,191,127,.22); border-color: var(--g-400); }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .row .ebtn { margin-top: 0; }
 
   @keyframes pop { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
   @keyframes bounce { 0%,80%,100% { transform: translateY(0); opacity: .5; } 40% { transform: translateY(-5px); opacity: 1; } }
@@ -318,6 +422,7 @@
     <div class="chat-list" id="chatList"></div>
     <div class="side-foot">
       <a class="discord" href="https://discord.gg/4GU26bkYdm" target="_blank" rel="noopener" data-ic="discord"><span>Join the Discord</span></a>
+      <button class="icon-btn" id="settingsBtn" type="button" title="Settings" data-ic="sliders"></button>
     </div>
   </aside>
   <div class="scrim" id="scrim"></div>
@@ -332,7 +437,10 @@
     <main id="log" aria-live="polite"><div class="thread" id="thread"></div></main>
 
     <div class="composer">
+      <div class="strip" id="strip" hidden></div>
       <form id="form" autocomplete="off">
+        <button class="icon-btn attach" id="attachBtn" type="button" title="Attach image" data-ic="image"></button>
+        <input type="file" id="file" accept="image/*" multiple hidden>
         <textarea id="input" rows="1" placeholder="Message Eevee…" maxlength="2000"></textarea>
         <button class="send" id="send" type="submit" aria-label="Send" data-ic="arrowup" disabled></button>
       </form>
@@ -343,17 +451,50 @@
 
 <div class="menu" id="menu" hidden></div>
 
+<div class="modal" id="settings" hidden>
+  <div class="modal-card" role="dialog" aria-label="Settings">
+    <div class="modal-head">
+      <h3>Settings</h3>
+      <button class="icon-btn" id="closeSettings" type="button" title="Close" data-ic="x"></button>
+    </div>
+    <div class="field">
+      <label>Theme</label>
+      <div class="seg" id="themeSeg">
+        <button type="button" data-t="dark">Dark</button>
+        <button type="button" data-t="light">Light</button>
+        <button type="button" data-t="system">System</button>
+      </div>
+    </div>
+    <div class="field">
+      <label>Custom instructions</label>
+      <textarea class="instr" id="gInstr" maxlength="2000" placeholder="Anything Eevee should always know or do, in every chat. For example: keep answers short."></textarea>
+      <div class="proj-hint">Applied to all chats, along with any project instructions.</div>
+    </div>
+    <div class="field">
+      <label>Data</label>
+      <div class="row">
+        <button type="button" class="ebtn" id="exportBtn">Export chats</button>
+        <button type="button" class="ebtn danger" id="wipeBtn">Delete all chats</button>
+      </div>
+      <div class="proj-hint">Chats are stored in this browser only. Export a backup before clearing site data.</div>
+    </div>
+  </div>
+</div>
+
 <script>
 /* ============ CONFIG ============ */
-// Cloudflare Worker URL (holds the Groq key + Eevee's system prompt).
+// Cloudflare Worker URL (holds the API key + Eevee's system prompt).
 // Leave empty to run in preview mode with no AI behind it.
 const WORKER_URL = "https://eevee.minecraftmobileexplorer.workers.dev/";
 
 const KEY = "eevee_chats_v2";
 const OLD_KEY = "eevee_chat_v1";
 const SIDE_KEY = "eevee_side";
+const SET_KEY = "eevee_settings";
 const MAX_HISTORY = 20;
 const MAX_INSTR = 4000;
+const MAX_IMGS = 4;       // per message
+const API_IMG_BUDGET = 3; // most recent images sent to the model
 const SUGGESTIONS = ["What can you do?", "Explain radar velocity", "Tell me a fun fact", "Help me with code"];
 
 /* ============ ICONS ============ */
@@ -369,11 +510,15 @@ const ICON = {
   pin: '<path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/>',
   trash: '<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
   arrowup: '<path d="M12 19V5"/><path d="m5 12 7-7 7 7"/>',
+  stop: '<rect x="6.5" y="6.5" width="11" height="11" rx="2.5" fill="currentColor"/>',
   check: '<path d="M20 6 9 17l-5-5"/>',
   folder: '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
   plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
   discord: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
-  out: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11"/>'
+  out: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11"/>',
+  image: '<rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',
+  x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  sliders: '<path d="M21 4h-7"/><path d="M10 4H3"/><path d="M21 12h-9"/><path d="M8 12H3"/><path d="M21 20h-5"/><path d="M12 20H3"/><path d="M14 2v4"/><path d="M8 10v4"/><path d="M16 18v4"/>'
 };
 const ic = n => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[n]}</svg>`;
 document.querySelectorAll("[data-ic]").forEach(el => el.insertAdjacentHTML("afterbegin", ic(el.dataset.ic)));
@@ -385,10 +530,24 @@ const sendBtn = $("send"), chatList = $("chatList"), chatTitle = $("chatTitle"),
 const searchWrap = $("searchWrap"), searchInput = $("search");
 const isMobile = () => window.innerWidth <= 820;
 
+/* ============ SETTINGS ============ */
+let settings = { theme: "dark", instructions: "" };
+try { Object.assign(settings, JSON.parse(localStorage.getItem(SET_KEY)) || {}); } catch {}
+function saveSettings() { try { localStorage.setItem(SET_KEY, JSON.stringify(settings)); } catch {} }
+function applyTheme() {
+  const t = settings.theme === "system"
+    ? (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark")
+    : settings.theme;
+  document.documentElement.dataset.theme = t;
+}
+
 /* ============ STATE ============ */
 // state: { chats: [{id,title,pinned,messages,updated,projectId?}], projects: [{id,name,instructions,updated}],
 //          active: chatId|null, proj: projectId|null (project page open when active is null) }
+// message: { role, content, images?: [dataURL] (memory only), imgCount?: n (persisted note) }
 let busy = false;
+let ctrl = null;
+let pending = [];   // images attached in the composer
 let query = "";
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const newChatObj = () => ({ id: uid(), title: "New chat", pinned: false, messages: [], updated: Date.now() });
@@ -420,13 +579,25 @@ const current = () => state.chats.find(c => c.id === state.active) || null;
 const projById = id => state.projects.find(p => p.id === id) || null;
 const curProj = () => projById(state.proj);
 const projOf = c => (c && c.projectId ? projById(c.projectId) : null);
+
+// images are too big for localStorage, so only a count is persisted
+function persistable() {
+  return {
+    ...state,
+    chats: state.chats.slice(0, 100).map(c => ({
+      ...c,
+      messages: c.messages.slice(-100).map(m =>
+        m.images && m.images.length ? { role: m.role, content: m.content, imgCount: m.images.length } : m)
+    }))
+  };
+}
 function save() {
   state.chats = state.chats.slice(0, 100);
   state.chats.forEach(c => { if (c.messages.length > 100) c.messages = c.messages.slice(-100); });
-  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {}
+  try { localStorage.setItem(KEY, JSON.stringify(persistable())); } catch {}
 }
 
-/* ============ MARKDOWN ============ */
+/* ============ MARKDOWN + HIGHLIGHT ============ */
 function esc(s) { return s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
 
 function inline(s) {
@@ -440,14 +611,55 @@ function inline(s) {
   }).join("");
 }
 
-function codeBlock(b) {
-  return `<div class="code"><div class="code-bar"><span>${esc(b.lang || "code")}</span><button type="button" class="copy">Copy</button></div><pre><code>${esc(b.code)}</code></pre></div>`;
+const KW = new Set(("function const let var return if else for while do switch case break continue class extends new import from export default " +
+  "async await try catch finally throw typeof instanceof in of def lambda pass with as yield raise None True False null true false undefined " +
+  "self this public private protected static void int float double char bool string struct enum interface type package fn pub impl use mut match " +
+  "go func defer chan and or not is elif print echo SELECT FROM WHERE INSERT INTO UPDATE DELETE JOIN ON GROUP BY ORDER LIMIT CREATE TABLE VALUES SET AS AND OR NOT NULL").split(" "));
+const RX = {
+  hash: /#[^\n]*/.source, dash: /--[^\n]*/.source, html: /<!--[\s\S]*?-->/.source,
+  c: /\/\/[^\n]*|\/\*[\s\S]*?\*\//.source, none: /(?!)/.source,
+  str: /"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`/.source,
+  num: /\b\d+(?:\.\d+)?\b/.source, word: /\b[A-Za-z_]\w*\b/.source
+};
+
+function highlight(code, lang) {
+  lang = (lang || "").toLowerCase();
+  if (["txt", "text", "plaintext", "output", "console"].includes(lang)) return esc(code);
+  let cm;
+  if (["py", "python", "sh", "bash", "shell", "zsh", "yaml", "yml", "rb", "ruby", "toml", "r", "dockerfile", "ini"].includes(lang)) cm = RX.hash;
+  else if (["sql", "lua", "hs", "haskell"].includes(lang)) cm = RX.dash;
+  else if (["html", "xml", "svg"].includes(lang)) cm = RX.html;
+  else if (["json", "md", "markdown"].includes(lang)) cm = RX.none;
+  else cm = RX.c;
+  const re = new RegExp(`(${cm})|(${RX.str})|(${RX.num})|(${RX.word})`, "g");
+  let out = "", last = 0, m;
+  while ((m = re.exec(code))) {
+    const t = m[0];
+    if (!t.length) { re.lastIndex++; continue; }
+    out += esc(code.slice(last, m.index));
+    const cls = m[1] ? "c" : m[2] ? "s" : m[3] ? "n" : KW.has(t) ? "k" : null;
+    out += cls ? `<span class="tk-${cls}">${esc(t)}</span>` : esc(t);
+    last = m.index + t.length;
+  }
+  return out + esc(code.slice(last));
 }
+
+function codeBlock(b) {
+  return `<div class="code"><div class="code-bar"><span>${esc(b.lang || "code")}</span><button type="button" class="copy">Copy</button></div><pre><code>${highlight(b.code, b.lang)}</code></pre></div>`;
+}
+
+const SEP_RE = /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/;
+const cells = l => l.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map(s => s.trim());
 
 function format(text) {
   const blocks = [];
   text = text.replace(/```([\w+#.-]*)[ \t]*\n?([\s\S]*?)```/g, (_, lang, code) => {
     blocks.push({ lang, code: code.replace(/\n$/, "") });
+    return `\n\u0000${blocks.length - 1}\u0000\n`;
+  });
+  // a code fence still streaming in (no closing ```): show it as code already
+  text = text.replace(/```([\w+#.-]*)[ \t]*\n?([\s\S]*)$/, (_, lang, code) => {
+    blocks.push({ lang, code });
     return `\n\u0000${blocks.length - 1}\u0000\n`;
   });
 
@@ -456,10 +668,22 @@ function format(text) {
   const closeList = () => { if (list) { html += `</${list}>`; list = null; } };
   const openList = t => { if (list !== t) { closeList(); html += `<${t}>`; list = t; } };
 
-  for (const raw of text.split("\n")) {
-    const line = raw.replace(/\s+$/, "");
+  const lines = text.split("\n");
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].replace(/\s+$/, "");
     let m;
-    if ((m = line.match(/^\u0000(\d+)\u0000$/))) {
+    if (line.includes("|") && i + 1 < lines.length && lines[i + 1].includes("|") && SEP_RE.test(lines[i + 1])) {
+      flushPara(); closeList();
+      const head = cells(line);
+      const al = cells(lines[i + 1]).map(s => (s.startsWith(":") && s.endsWith(":") ? "center" : s.endsWith(":") ? "right" : "left"));
+      i += 2;
+      const rows = [];
+      while (i < lines.length && lines[i].trim() && lines[i].includes("|")) { rows.push(cells(lines[i])); i++; }
+      i--;
+      const td = (tag, c, k) => `<${tag} style="text-align:${al[k] || "left"}">${inline(c)}</${tag}>`;
+      html += `<div class="tbl"><table><thead><tr>${head.map((c, k) => td("th", c, k)).join("")}</tr></thead><tbody>${
+        rows.map(r => `<tr>${head.map((_, k) => td("td", r[k] || "", k)).join("")}</tr>`).join("")}</tbody></table></div>`;
+    } else if ((m = line.match(/^\u0000(\d+)\u0000$/))) {
       flushPara(); closeList(); html += codeBlock(blocks[+m[1]]);
     } else if ((m = line.match(/^(#{1,6})\s+(.+)$/))) {
       flushPara(); closeList(); html += `<h${m[1].length}>${inline(m[2])}</h${m[1].length}>`;
@@ -514,7 +738,10 @@ function addMessage(role, text, o = {}) {
   wrap.className = `msg ${role}`;
   if (o.i !== undefined) wrap.dataset.i = o.i;
   if (role === "user") {
-    wrap.innerHTML = `<div class="bubble">${esc(text)}</div>`;
+    const imgs = (o.images || []).map(u => `<img class="uimg" src="${u}" alt="">`).join("");
+    const note = !o.images && o.imgCount ? `<div class="imgnote">${o.imgCount} image${o.imgCount > 1 ? "s" : ""} (not saved after reload)</div>` : "";
+    const edit = o.lastUser ? `<div class="uact"><button type="button" class="act" data-act="edit" title="Edit message">${ic("newchat")}</button></div>` : "";
+    wrap.innerHTML = `<div class="ucol"><div class="bubble">${imgs}${note}${text ? esc(text) : ""}</div>${edit}</div>`;
   } else {
     thread.querySelectorAll(".regen").forEach(b => b.remove());
     let extra;
@@ -576,7 +803,10 @@ function renderThread() {
     thread.innerHTML = emptyHTML();
     return;
   }
-  c.messages.forEach((m, i) => addMessage(m.role === "user" ? "user" : "bot", m.content, { i, last: i === c.messages.length - 1 }));
+  const lu = c.messages.map(m => m.role).lastIndexOf("user");
+  c.messages.forEach((m, i) => addMessage(m.role === "user" ? "user" : "bot", m.content, {
+    i, last: i === c.messages.length - 1, lastUser: i === lu, images: m.images, imgCount: m.imgCount
+  }));
   log.scrollTop = log.scrollHeight;
 }
 
@@ -626,6 +856,7 @@ function setSide(open) {
 }
 
 function selectChat(id) {
+  if (busy) return;
   state.active = id; state.proj = null; save();
   renderThread(); renderSidebar();
   if (isMobile()) setSide(false);
@@ -699,6 +930,7 @@ menu.addEventListener("click", e => {
   if (!b) return;
   const what = b.dataset.do, id = menu.dataset.id, kind = menu.dataset.kind, pid = b.dataset.pid;
   closeMenu();
+  if (busy) return;
 
   if (kind === "project") {
     const p = projById(id);
@@ -756,7 +988,9 @@ chatList.addEventListener("click", e => {
 });
 
 document.addEventListener("click", e => { if (!menu.hidden && !menu.contains(e.target)) closeMenu(); });
-document.addEventListener("keydown", e => { if (e.key === "Escape") closeMenu(); });
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") { closeMenu(); closeSettings(); }
+});
 
 $("newChat").onclick = newChat;
 $("openSide").onclick = () => setSide(true);
@@ -769,10 +1003,129 @@ $("searchBtn").onclick = () => {
 };
 searchInput.addEventListener("input", () => { query = searchInput.value; renderSidebar(); });
 
+/* ============ SETTINGS UI ============ */
+const settingsEl = $("settings");
+function syncSeg() {
+  $("themeSeg").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.t === settings.theme));
+}
+function openSettings() {
+  $("gInstr").value = settings.instructions || "";
+  syncSeg();
+  settingsEl.hidden = false;
+}
+function closeSettings() { settingsEl.hidden = true; }
+$("settingsBtn").onclick = openSettings;
+$("closeSettings").onclick = closeSettings;
+settingsEl.addEventListener("click", e => { if (e.target === settingsEl) closeSettings(); });
+$("themeSeg").addEventListener("click", e => {
+  const b = e.target.closest("button[data-t]");
+  if (!b) return;
+  settings.theme = b.dataset.t; saveSettings(); applyTheme(); syncSeg();
+});
+$("gInstr").addEventListener("input", e => {
+  settings.instructions = e.target.value.slice(0, 2000); saveSettings();
+});
+$("exportBtn").onclick = () => {
+  const data = { exported: new Date().toISOString(), settings, ...persistable() };
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+  a.download = "eevee-export.json";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+$("wipeBtn").onclick = () => {
+  if (busy) return;
+  if (!confirm("Delete ALL chats and projects? This can't be undone.")) return;
+  state = { chats: [], projects: [], active: null, proj: null };
+  save(); renderSidebar(); renderThread(); closeSettings();
+};
+matchMedia("(prefers-color-scheme: light)").addEventListener?.("change", () => { if (settings.theme === "system") applyTheme(); });
+
+/* ============ IMAGES ============ */
+function fileToDataURL(file) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onerror = reject;
+    r.onload = () => {
+      const img = new Image();
+      img.onerror = reject;
+      img.onload = () => {
+        const M = 1024, s = Math.min(1, M / Math.max(img.width, img.height));
+        const w = Math.round(img.width * s), h = Math.round(img.height * s);
+        const cv = document.createElement("canvas");
+        cv.width = w; cv.height = h;
+        const g = cv.getContext("2d");
+        g.fillStyle = "#fff"; g.fillRect(0, 0, w, h);
+        g.drawImage(img, 0, 0, w, h);
+        resolve(cv.toDataURL("image/jpeg", 0.82));
+      };
+      img.src = r.result;
+    };
+    r.readAsDataURL(file);
+  });
+}
+
+async function addFiles(files) {
+  for (const f of files) {
+    if (pending.length >= MAX_IMGS) break;
+    if (!f.type.startsWith("image/")) continue;
+    try { pending.push(await fileToDataURL(f)); } catch {}
+  }
+  renderStrip(); updateSend();
+}
+
+function renderStrip() {
+  const s = $("strip");
+  s.hidden = !pending.length;
+  s.innerHTML = pending.map((u, i) =>
+    `<div class="thumb"><img src="${u}" alt=""><button type="button" class="x" data-i="${i}" aria-label="Remove image">×</button></div>`).join("");
+}
+
+$("strip").addEventListener("click", e => {
+  const x = e.target.closest(".x");
+  if (!x) return;
+  pending.splice(+x.dataset.i, 1);
+  renderStrip(); updateSend();
+});
+$("attachBtn").onclick = () => $("file").click();
+$("file").addEventListener("change", e => { addFiles([...e.target.files]); e.target.value = ""; });
+input.addEventListener("paste", e => {
+  const fs = [...((e.clipboardData && e.clipboardData.files) || [])].filter(f => f.type.startsWith("image/"));
+  if (fs.length) { e.preventDefault(); addFiles(fs); }
+});
+
+// build the API payload; images only for the most recent few
+function toApi(msgs) {
+  let budget = API_IMG_BUDGET;
+  const out = [];
+  for (let k = msgs.length - 1; k >= 0; k--) {
+    const m = msgs[k];
+    if (m.role === "user" && m.images && m.images.length && budget > 0) {
+      const imgs = m.images.slice(0, budget);
+      budget -= imgs.length;
+      out.unshift({
+        role: "user",
+        content: [
+          ...(m.content ? [{ type: "text", text: m.content }] : []),
+          ...imgs.map(u => ({ type: "image_url", image_url: { url: u } }))
+        ]
+      });
+    } else {
+      let t = m.content || "";
+      if (m.role === "user" && !t && (m.images || m.imgCount)) t = "[image]";
+      out.unshift({ role: m.role, content: t });
+    }
+  }
+  return out;
+}
+
 /* ============ SEND ============ */
 async function send(text, opts = {}) {
+  if (busy) return;
   text = (text || "").trim();
-  if (!text || busy) return;
+  const fromComposer = !opts.regen && !opts.edit;
+  const imgs = opts.regen ? [] : fromComposer ? pending.slice() : (opts.images || []);
+  if (!opts.regen && !text && !imgs.length) return;
   busy = true; updateSend();
 
   let c = current();
@@ -784,53 +1137,111 @@ async function send(text, opts = {}) {
   clearEmpty();
 
   if (!opts.regen) {
-    c.messages.push({ role: "user", content: text });
-    if (c.messages.length === 1) c.title = titleFrom(text);
-    addMessage("user", text, { i: c.messages.length - 1 });
-    input.value = ""; autosize();
+    const msg = { role: "user", content: text };
+    if (imgs.length) msg.images = imgs; else if (opts.imgCount) msg.imgCount = opts.imgCount;
+    c.messages.push(msg);
+    if (c.messages.length === 1) c.title = titleFrom(text || "Image");
+    thread.querySelectorAll(".uact").forEach(x => x.remove());
+    addMessage("user", text, { i: c.messages.length - 1, lastUser: true, images: msg.images, imgCount: msg.imgCount });
+    if (fromComposer) { input.value = ""; autosize(); pending = []; renderStrip(); }
   }
   c.updated = Date.now();
   const proj = projOf(c);
   if (proj) proj.updated = c.updated;
   setHeader();
   save(); renderSidebar();
+
   const typing = showTyping();
+  ctrl = new AbortController();
+  let reply = "", wrap = null, bubble = null, raf = 0, aborted = false, failed = false;
+
+  const paint = () => {
+    raf = 0;
+    if (!wrap) {
+      typing.remove();
+      wrap = addMessage("bot", "", { i: c.messages.length, last: true });
+      wrap.classList.add("streaming");
+      bubble = wrap.querySelector(".bubble");
+    }
+    bubble.innerHTML = format(reply);
+    log.scrollTop = log.scrollHeight;
+  };
+  const schedule = () => { if (!raf) raf = requestAnimationFrame(paint); };
 
   try {
-    let reply;
     if (!WORKER_URL) {
       await new Promise(r => setTimeout(r, 700));
       reply = "Preview mode: I'm not connected to my brain yet. Once the Worker URL is set in this file, I'll answer for real.";
     } else {
-      const payload = { messages: c.messages.slice(-MAX_HISTORY) };
-      if (proj && proj.instructions && proj.instructions.trim()) {
-        payload.instructions = proj.instructions.trim().slice(0, MAX_INSTR);
-        payload.project = proj.name;
-      }
+      const payload = { stream: true, messages: toApi(c.messages.slice(-MAX_HISTORY)) };
+      const instr = [settings.instructions, proj && proj.instructions].map(s => (s || "").trim()).filter(Boolean).join("\n\n");
+      if (instr) payload.instructions = instr.slice(0, MAX_INSTR);
+      if (proj) payload.project = proj.name;
+
       const res = await fetch(WORKER_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
+        body: JSON.stringify(payload),
+        signal: ctrl.signal
       });
       if (!res.ok) {
         let msg = res.status === 429 ? "I'm getting a lot of messages right now. Try again in a minute." : `Server error (${res.status})`;
         try { const d = await res.json(); if (d.error && res.status !== 429) msg = d.error; } catch {}
         throw new Error(msg);
       }
-      const data = await res.json();
-      reply = data.reply || "(empty reply)";
+      const ct = res.headers.get("content-type") || "";
+      if (ct.includes("text/event-stream") && res.body) {
+        const reader = res.body.getReader(), dec = new TextDecoder();
+        let buf = "";
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buf += dec.decode(value, { stream: true });
+          const parts = buf.split("\n");
+          buf = parts.pop();
+          for (const l of parts) {
+            const s = l.trim();
+            if (!s.startsWith("data:")) continue;
+            const d = s.slice(5).trim();
+            if (!d || d === "[DONE]") continue;
+            let j; try { j = JSON.parse(d); } catch { continue; }
+            if (j.error) throw new Error(j.error.message || String(j.error));
+            const t = j.choices && j.choices[0] && j.choices[0].delta && j.choices[0].delta.content;
+            if (t) { reply += t; schedule(); }
+          }
+        }
+      } else {
+        const data = await res.json();   // non-streaming Worker fallback
+        reply = data.reply || "";
+      }
     }
-    typing.remove();
-    c.messages.push({ role: "assistant", content: reply });
-    c.updated = Date.now();
-    addMessage("bot", reply, { i: c.messages.length - 1, last: true });
   } catch (e) {
-    typing.remove();
-    addMessage("bot", e.message || "Something went wrong.", { err: true });
-  } finally {
-    save(); renderSidebar();
-    busy = false; updateSend(); input.focus();
+    if (e.name === "AbortError") aborted = true;
+    else {
+      failed = true;
+      cancelAnimationFrame(raf);
+      typing.remove();
+      if (wrap) wrap.remove();
+      addMessage("bot", e.message || "Something went wrong.", { err: true });
+    }
   }
+
+  if (!failed) {
+    cancelAnimationFrame(raf);
+    if (!reply && !aborted) reply = "(empty reply)";
+    if (reply) {
+      paint();
+      wrap.classList.remove("streaming");
+      c.messages.push({ role: "assistant", content: reply });
+      c.updated = Date.now();
+    } else {
+      typing.remove();
+      if (wrap) wrap.remove();
+    }
+  }
+  ctrl = null;
+  save(); renderSidebar();
+  busy = false; updateSend(); input.focus();
 }
 
 function regenerate() {
@@ -840,7 +1251,19 @@ function regenerate() {
   const last = c.messages[c.messages.length - 1];
   if (!last || last.role !== "user") return;
   renderThread();
-  send(last.content, { regen: true });
+  send("", { regen: true });
+}
+
+/* ============ EDIT MESSAGE ============ */
+function startEdit(msg) {
+  const c = current();
+  if (!c || busy) return;
+  const m = c.messages[+msg.dataset.i];
+  if (!m) return;
+  msg.innerHTML = `<div class="edit-box"><textarea class="edit-ta" maxlength="2000">${esc(m.content)}</textarea>
+    <div class="edit-btns"><button type="button" class="ebtn" data-e="cancel">Cancel</button><button type="button" class="ebtn primary" data-e="save">Save &amp; send</button></div></div>`;
+  const ta = msg.querySelector("textarea");
+  ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
 }
 
 /* ============ EVENTS ============ */
@@ -863,6 +1286,15 @@ thread.addEventListener("click", e => {
     copyText(b.closest(".code").querySelector("code").textContent, b);
   } else if ((b = e.target.closest(".chip"))) {
     send(b.textContent);
+  } else if ((b = e.target.closest(".ebtn"))) {
+    const msg = b.closest(".msg");
+    if (b.dataset.e === "cancel") { renderThread(); return; }
+    const c = current(), i = +msg.dataset.i, txt = msg.querySelector(".edit-ta").value.trim();
+    const old = c && c.messages[i];
+    if (!old || busy || (!txt && !old.images && !old.imgCount)) return;
+    c.messages.splice(i); // drop this message and everything after it
+    renderThread();
+    send(txt, { edit: true, images: old.images, imgCount: old.imgCount });
   } else if (e.target.closest(".retry")) {
     regenerate();
   } else if ((b = e.target.closest(".proj-more"))) {
@@ -882,6 +1314,8 @@ thread.addEventListener("click", e => {
       if (!was) b.classList.add("on");
     } else if (act === "regen") {
       regenerate();
+    } else if (act === "edit") {
+      startEdit(b.closest(".msg"));
     }
   }
 });
@@ -899,18 +1333,28 @@ function autosize() {
   input.style.height = "auto";
   input.style.height = Math.min(input.scrollHeight, 160) + "px";
 }
-function updateSend() { sendBtn.disabled = busy || !input.value.trim(); }
+function updateSend() {
+  sendBtn.innerHTML = ic(busy ? "stop" : "arrowup");
+  sendBtn.setAttribute("aria-label", busy ? "Stop" : "Send");
+  sendBtn.title = busy ? "Stop generating" : "Send";
+  sendBtn.disabled = busy ? false : !(input.value.trim() || pending.length);
+}
 input.addEventListener("input", () => { autosize(); updateSend(); });
 input.addEventListener("keydown", e => {
-  if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(input.value); }
+  if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!busy) send(input.value); }
 });
-form.addEventListener("submit", e => { e.preventDefault(); send(input.value); });
+form.addEventListener("submit", e => {
+  e.preventDefault();
+  if (busy) { if (ctrl) ctrl.abort(); return; } // send button doubles as Stop
+  send(input.value);
+});
 
 /* ============ INIT ============ */
 if (!WORKER_URL) {
   $("status").classList.add("off");
   $("statusText").textContent = "Preview mode";
 }
+applyTheme();
 let sideOpen = !isMobile();
 try { if (localStorage.getItem(SIDE_KEY) === "0") sideOpen = false; } catch {}
 shell.classList.toggle("closed", !sideOpen || isMobile());
