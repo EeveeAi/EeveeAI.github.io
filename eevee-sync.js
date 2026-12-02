@@ -43,14 +43,65 @@
     .acct-in:focus { border-color: var(--g-400); }
     .acct-in[hidden] { display: none; }
     #acct .row { margin-top: 4px; }
+
+    /* sidebar account button (sits above the Discord button) */
+    #acctSlot { flex: 1 1 100%; min-width: 0; }
+    #acctSlot[hidden] { display: none; }
+    .acct-btn {
+      width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px;
+      padding: 11px 14px; border-radius: 12px; border: 0; font: inherit; font-size: .95rem; font-weight: 600;
+      cursor: pointer; background: linear-gradient(135deg, var(--g-300), var(--g-500)); color: var(--g-950);
+      transition: filter .15s, transform .12s;
+    }
+    .acct-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .acct-btn .ic { width: 19px; height: 19px; }
+    .acct-card {
+      display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: 14px;
+      border: 1px solid var(--line); background: rgba(63,191,127,.06);
+    }
+    .acct-main {
+      flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 5px 8px;
+      border: 0; border-radius: 10px; background: transparent; cursor: pointer; text-align: left;
+      font: inherit; color: var(--ink);
+    }
+    .acct-main:hover { background: rgba(63,191,127,.12); }
+    .av {
+      width: 34px; height: 34px; border-radius: 50%; flex: none; display: grid; place-items: center;
+      font-weight: 600; text-transform: uppercase; color: var(--g-950);
+      background: linear-gradient(135deg, var(--g-300), var(--g-500));
+    }
+    .who { min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+    .who b { font-weight: 600; font-size: .93rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .who small { font-size: .74rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* account modal */
+    .acct-hero { display: flex; align-items: center; gap: 14px; margin: 4px 0 18px; }
+    .acct-hero .av { width: 58px; height: 58px; font-size: 1.5rem; }
+    .acct-hero .nm { font-family: 'Fraunces', serif; font-size: 1.35rem; font-weight: 700; overflow-wrap: anywhere; }
+    .acct-hero .sub { font-size: .85rem; color: var(--muted); margin-top: 2px; }
+    .acct-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
+    .acct-stats > div { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; background: rgba(63,191,127,.06); }
+    .acct-stats b { display: block; font-family: 'Fraunces', serif; font-size: 1.45rem; }
+    .acct-stats span { font-size: .8rem; color: var(--muted); }
   `;
   document.head.appendChild(st);
+  Object.assign(ICON, {
+    user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+    logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>'
+  });
   const box = document.createElement("div");
   box.className = "field"; box.id = "acct";
   $("themeSeg").closest(".field").before(box);
 
   const setMsg = (t, p = "a") => { const e = $(p + "Msg"); if (e) e.textContent = t || ""; };
-  const setStat = t => { const e = $("syncStat"); if (e) e.textContent = t || ""; };
+  let statText = "";
+  const shortStat = t => !t ? "Signed in" : /^Sync failed/.test(t) ? "Sync failed" : /^Synced/.test(t) ? "Synced" : t.replace(/\.$/, "");
+  const setStat = t => {
+    statText = t || "";
+    const e = $("syncStat"); if (e) e.textContent = statText;
+    const f = $("acctStat"); if (f) f.textContent = statText || "Signed in";
+    const s = $("acctSub"); if (s) s.textContent = shortStat(statText);
+  };
   let lastOk = 0;
 
   function renderAcct() {
@@ -62,6 +113,7 @@
         <button type="button" class="ebtn danger" id="signOut">Sign out</button></div>`;
       if (lastOk) setStat("Synced " + new Date(lastOk).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + ".");
     } else {
+      lastOk = 0; statText = "";
       box.innerHTML = `<label>Account (sync your chats across devices)</label>
         <input class="acct-in" id="aUser" placeholder="Username" autocomplete="username" maxlength="24" autocapitalize="none">
         <input class="acct-in" id="aPass" type="password" placeholder="Password (8+ characters)" autocomplete="current-password" maxlength="128">
@@ -69,6 +121,26 @@
         <div class="row"><button type="button" class="ebtn primary" id="aIn">Sign in</button>
         <button type="button" class="ebtn" id="aUp">Create account</button></div>
         <div class="proj-hint" id="aMsg">Without an account, chats stay in this browser only.</div>`;
+    }
+    renderSlot();
+  }
+
+  /* ---------- sidebar button (above Discord): Sign in, or avatar + name + sign out ---------- */
+  function renderSlot() {
+    const slot = $("acctSlot");
+    if (!slot) return;
+    const a = getAuth();
+    slot.hidden = false;
+    if (a) {
+      slot.innerHTML = `<div class="acct-card">
+        <button type="button" class="acct-main" id="slotView" title="View account">
+          <span class="av">${esc(a.username.charAt(0))}</span>
+          <span class="who"><b>${esc(a.username)}</b><small id="acctSub">${esc(shortStat(statText))}</small></span>
+        </button>
+        <button type="button" class="icon-btn" id="slotOut" title="Sign out">${ic("logout")}</button>
+      </div>`;
+    } else {
+      slot.innerHTML = `<button type="button" class="acct-btn" id="slotIn">${ic("user")}<span>Sign in</span></button>`;
     }
   }
   renderAcct();
@@ -273,6 +345,50 @@
     setTimeout(() => { const u = $("gUser"); if (u && !gate.hidden) u.focus(); }, 50);
   }
   function closeGate() { gate.hidden = true; }
+  // opened from the sidebar button, so it ignores "continue without an account" from earlier
+  function openGate() {
+    setMsg("", "g");
+    gate.hidden = false;
+    setTimeout(() => { const u = $("gUser"); if (u && !gate.hidden) u.focus(); }, 50);
+  }
+
+  /* ---------- account modal (view account) ---------- */
+  const am = document.createElement("div");
+  am.className = "modal"; am.id = "acctModal"; am.hidden = true;
+  am.innerHTML = `<div class="modal-card" role="dialog" aria-label="Account">
+    <div class="modal-head"><h3>Account</h3>
+      <button class="icon-btn" id="acctClose" type="button" title="Close">${ic("x")}</button></div>
+    <div id="acctBody"></div></div>`;
+  document.body.appendChild(am);
+
+  function openAccount() {
+    const a = getAuth();
+    if (!a) return;
+    $("acctBody").innerHTML = `
+      <div class="acct-hero"><span class="av">${esc(a.username.charAt(0))}</span>
+        <div><div class="nm">${esc(a.username)}</div><div class="sub" id="acctStat">${esc(statText || "Signed in")}</div></div></div>
+      <div class="acct-stats">
+        <div><b>${state.chats.length}</b><span>Chats</span></div>
+        <div><b>${state.projects.length}</b><span>Projects</span></div>
+      </div>
+      <div class="row"><button type="button" class="ebtn" id="acctSync">Sync now</button>
+        <button type="button" class="ebtn danger" id="acctOut">Sign out</button></div>
+      <div class="proj-hint" style="margin-top:14px">Chats, projects and settings sync across your devices. Images stay on the device they were added on.</div>`;
+    am.hidden = false;
+  }
+  function closeAccount() { am.hidden = true; }
+
+  am.addEventListener("click", async e => {
+    if (e.target === am || e.target.closest("#acctClose")) closeAccount();
+    else if (e.target.closest("#acctSync")) sync();
+    else if (e.target.closest("#acctOut")) { await signOut(); if (!getAuth()) closeAccount(); }
+  });
+  $("acctSlot").addEventListener("click", e => {
+    if (e.target.closest("#slotIn")) openGate();
+    else if (e.target.closest("#slotView")) openAccount();
+    else if (e.target.closest("#slotOut")) signOut();
+  });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeAccount(); });
 
   gate.addEventListener("click", e => {
     const b = e.target.closest("button");
