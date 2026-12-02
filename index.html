@@ -59,7 +59,6 @@
     flex: none;
   }
   .orb svg { width: 24px; height: 24px; fill: var(--g-900); }
-  .logo { width: 58px; height: 58px; object-fit: contain; flex: none; mix-blend-mode: screen; }
   .title h1 {
     font-family: 'Fraunces', serif; font-weight: 700; font-size: 1.5rem; letter-spacing: -.01em;
   }
@@ -86,8 +85,9 @@
   .msg { display: flex; gap: 10px; max-width: 88%; animation: pop .22s ease-out; }
   .msg.user { align-self: flex-end; flex-direction: row-reverse; }
   .mini {
-    width: 30px; height: 30px; border-radius: 50%; flex: none; margin-top: 2px;
-    background: radial-gradient(circle at 32% 28%, var(--g-200), var(--g-400) 50%, var(--g-600));
+    width: 38px; height: 38px; flex: none; margin-top: -1px;
+    background: url("logo.png") center / contain no-repeat;
+    mix-blend-mode: screen;
   }
   .msg.user .mini { display: none; }
   .bubble {
@@ -102,15 +102,47 @@
     background: linear-gradient(135deg, var(--g-500), var(--g-600));
     color: #fff; border-top-right-radius: 6px;
   }
+  /* ---- markdown inside bot replies ---- */
+  .bubble { min-width: 0; }
+  .msg.bot .bubble { white-space: normal; }
+  .bubble > :first-child { margin-top: 0; }
+  .bubble > :last-child { margin-bottom: 0; }
+  .bubble p { margin: 0 0 .75em; }
+  .bubble h1, .bubble h2, .bubble h3, .bubble h4, .bubble h5, .bubble h6 {
+    font-family: 'Fraunces', serif; line-height: 1.25; letter-spacing: -.01em;
+    margin: 1.1em 0 .45em; color: var(--g-100);
+  }
+  .bubble h1 { font-size: 1.6rem; padding-bottom: .25em; border-bottom: 1px solid rgba(126,226,168,.18); }
+  .bubble h2 { font-size: 1.35rem; }
+  .bubble h3 { font-size: 1.15rem; color: var(--g-200); }
+  .bubble h4, .bubble h5, .bubble h6 { font-size: 1rem; color: var(--g-300); }
+  .bubble ul, .bubble ol { margin: 0 0 .75em; padding-left: 1.4em; }
+  .bubble li { margin: .25em 0; }
+  .bubble li::marker { color: var(--g-400); }
+  .bubble hr { border: 0; border-top: 1px solid rgba(126,226,168,.18); margin: 1em 0; }
+  .bubble a { color: var(--g-300); }
+  .bubble strong { color: var(--g-100); }
   .bubble code {
     background: rgba(0,0,0,.35); color: var(--g-200);
     padding: 1px 6px; border-radius: 6px; font-size: .88em;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   }
-  .bubble pre {
-    background: rgba(0,0,0,.4); border: 1px solid rgba(126,226,168,.12);
-    padding: 12px; border-radius: 12px; margin: 8px 0 2px; overflow-x: auto;
+  .code {
+    margin: .6em 0 .85em; border: 1px solid rgba(126,226,168,.16);
+    border-radius: 12px; overflow: hidden; background: #03110a;
   }
-  .bubble pre code { background: none; padding: 0; }
+  .code-bar {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 6px 8px 6px 14px; background: rgba(63,191,127,.10);
+    font-size: .75rem; color: var(--muted); text-transform: lowercase;
+  }
+  .copy {
+    background: transparent; border: 1px solid rgba(126,226,168,.22); color: var(--g-200);
+    border-radius: 8px; padding: 3px 10px; font: inherit; font-size: .75rem; cursor: pointer;
+  }
+  .copy:hover { background: rgba(63,191,127,.16); }
+  .code pre { margin: 0; padding: 14px; overflow-x: auto; font-size: .86rem; line-height: 1.55; }
+  .code pre code { background: none; padding: 0; color: var(--g-100); font-size: inherit; white-space: pre; }
   .bubble.err { border-color: rgba(255,140,140,.35) !important; color: #ffd0d0; }
 
   .typing .bubble { display: flex; gap: 5px; padding: 15px 16px; }
@@ -162,7 +194,6 @@
 <body>
 <div class="app">
   <header>
-    <img class="logo" src="logo.png" alt="Eevee logo">
     <div class="title">
       <h1>Eevee</h1>
       <p><span class="dot" id="status"></span><span id="statusText">Online</span></p>
@@ -209,12 +240,54 @@ try { history = JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; } catch { h
 /* ============ RENDER ============ */
 function esc(s) { return s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
 
+function inline(s) {
+  return s.split(/(`[^`\n]+`)/).map(p => {
+    if (p.length > 1 && p.startsWith("`") && p.endsWith("`")) return `<code>${esc(p.slice(1, -1))}</code>`;
+    p = esc(p);
+    p = p.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>");
+    p = p.replace(/(^|[^*])\*([^*\s][^*\n]*)\*(?!\*)/g, "$1<em>$2</em>");
+    p = p.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+    return p;
+  }).join("");
+}
+
+function codeBlock(b) {
+  return `<div class="code"><div class="code-bar"><span>${esc(b.lang || "code")}</span><button type="button" class="copy">Copy</button></div><pre><code>${esc(b.code)}</code></pre></div>`;
+}
+
 function format(text) {
-  let out = esc(text);
-  out = out.replace(/```(?:\w+)?\n?([\s\S]*?)```/g, (_, c) => `<pre><code>${c.trim()}</code></pre>`);
-  out = out.replace(/`([^`\n]+)`/g, "<code>$1</code>");
-  out = out.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>");
-  return out;
+  const blocks = [];
+  text = text.replace(/```([\w+#.-]*)[ \t]*\n?([\s\S]*?)```/g, (_, lang, code) => {
+    blocks.push({ lang, code: code.replace(/\n$/, "") });
+    return `\n\u0000${blocks.length - 1}\u0000\n`;
+  });
+
+  let html = "", list = null, para = [];
+  const flushPara = () => { if (para.length) { html += `<p>${para.join("<br>")}</p>`; para = []; } };
+  const closeList = () => { if (list) { html += `</${list}>`; list = null; } };
+  const openList = t => { if (list !== t) { closeList(); html += `<${t}>`; list = t; } };
+
+  for (const raw of text.split("\n")) {
+    const line = raw.replace(/\s+$/, "");
+    let m;
+    if ((m = line.match(/^\u0000(\d+)\u0000$/))) {
+      flushPara(); closeList(); html += codeBlock(blocks[+m[1]]);
+    } else if ((m = line.match(/^(#{1,6})\s+(.+)$/))) {
+      flushPara(); closeList(); html += `<h${m[1].length}>${inline(m[2])}</h${m[1].length}>`;
+    } else if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(line)) {
+      flushPara(); closeList(); html += "<hr>";
+    } else if ((m = line.match(/^\s*[-*+]\s+(.+)$/))) {
+      flushPara(); openList("ul"); html += `<li>${inline(m[1])}</li>`;
+    } else if ((m = line.match(/^\s*(\d+)[.)]\s+(.+)$/))) {
+      flushPara(); openList("ol"); html += `<li value="${m[1]}">${inline(m[2])}</li>`;
+    } else if (!line.trim()) {
+      flushPara(); closeList();
+    } else {
+      closeList(); para.push(inline(line));
+    }
+  }
+  flushPara(); closeList();
+  return html;
 }
 
 function addMessage(role, text, isErr = false) {
@@ -317,6 +390,16 @@ form.addEventListener("submit", e => { e.preventDefault(); send(input.value); })
 document.getElementById("clear").onclick = () => {
   history = []; save(); renderAll(); chips.style.display = "flex";
 };
+
+log.addEventListener("click", e => {
+  const btn = e.target.closest(".copy");
+  if (!btn) return;
+  const code = btn.closest(".code").querySelector("code").textContent;
+  navigator.clipboard.writeText(code).then(() => {
+    btn.textContent = "Copied";
+    setTimeout(() => (btn.textContent = "Copy"), 1500);
+  }).catch(() => { btn.textContent = "Failed"; });
+});
 
 /* ============ INIT ============ */
 if (!WORKER_URL) {
