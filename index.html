@@ -283,7 +283,11 @@ async function send(text) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ messages: history.slice(-MAX_HISTORY) })
       });
-      if (!res.ok) throw new Error(res.status === 429 ? "I'm getting a lot of messages right now. Try again in a minute." : `Server error (${res.status})`);
+      if (!res.ok) {
+        let msg = res.status === 429 ? "I'm getting a lot of messages right now. Try again in a minute." : `Server error (${res.status})`;
+        try { const d = await res.json(); if (d.error && res.status !== 429) msg = d.error; } catch {}
+        throw new Error(msg);
+      }
       const data = await res.json();
       reply = data.reply || "(empty reply)";
     }
