@@ -74,6 +74,13 @@
   .chat-list::-webkit-scrollbar { width: 8px; }
   .chat-list::-webkit-scrollbar-thumb { background: var(--g-800); border-radius: 8px; }
   .chat-section { padding: 14px 22px 6px; font-size: .78rem; color: var(--muted); font-weight: 500; letter-spacing: .02em; }
+  .chat-section.sec-row { display: flex; align-items: center; justify-content: space-between; padding-right: 12px; padding-top: 6px; padding-bottom: 2px; }
+  .sec-btn {
+    width: 26px; height: 26px; border-radius: 8px; border: 0; background: transparent; color: var(--muted);
+    display: grid; place-items: center; cursor: pointer;
+  }
+  .sec-btn:hover { background: rgba(63,191,127,.16); color: var(--g-100); }
+  .sec-btn .ic { width: 16px; height: 16px; }
   .chat-empty { padding: 14px 22px; font-size: .9rem; color: #5f8672; }
   .chat-row {
     display: flex; align-items: center; gap: 4px; margin: 1px 8px; padding: 0 4px 0 12px;
@@ -89,9 +96,12 @@
   .chat-row .more:hover { background: rgba(63,191,127,.18); color: var(--g-100); }
   .chat-row:hover .more, .chat-row.active .more, .chat-row.menu-open .more { opacity: 1; }
   @media (hover: none) { .chat-row .more { opacity: 1; } }
+  .proj-row { gap: 10px; }
+  .proj-row .ic { width: 17px; height: 17px; color: var(--g-400); }
 
   .menu {
-    position: fixed; z-index: 60; min-width: 176px; background: #0a2a1b;
+    position: fixed; z-index: 60; min-width: 176px; max-width: 260px; max-height: 70vh; overflow-y: auto;
+    background: #0a2a1b;
     border: 1px solid rgba(126,226,168,.2); border-radius: 14px; padding: 6px;
     box-shadow: 0 14px 40px rgba(0,0,0,.55);
   }
@@ -99,9 +109,21 @@
     display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 10px; border: 0;
     background: transparent; font-size: .92rem; border-radius: 9px; cursor: pointer; text-align: left;
   }
+  .menu button span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .menu button:hover { background: rgba(63,191,127,.14); }
   .menu button.danger { color: #ff9d9d; }
   .menu .ic { width: 17px; height: 17px; }
+  .menu .sep { height: 1px; background: rgba(126,226,168,.14); margin: 5px 4px; }
+  .menu .lbl { padding: 6px 10px 3px; font-size: .72rem; color: var(--muted); }
+
+  .side-foot { padding: 10px 12px 14px; border-top: 1px solid var(--line); flex: none; }
+  .discord {
+    display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%;
+    padding: 11px 14px; border-radius: 12px; text-decoration: none; font-size: .95rem; font-weight: 500;
+    color: #fff; background: #5865f2; transition: filter .15s, transform .12s;
+  }
+  .discord:hover { filter: brightness(1.12); transform: translateY(-1px); }
+  .discord .ic { width: 19px; height: 19px; }
 
   .scrim { display: none; }
 
@@ -128,6 +150,7 @@
     padding: 16px 20px 12px; display: flex; flex-direction: column; gap: 28px;
   }
   .thread.is-empty { justify-content: center; padding-bottom: 60px; }
+  .thread.is-project { gap: 0; }
 
   /* empty state */
   .empty { display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center; }
@@ -140,6 +163,35 @@
     padding: 10px 16px; font-size: .9rem; cursor: pointer; transition: .15s;
   }
   .chip:hover { background: rgba(63,191,127,.18); border-color: var(--g-400); }
+
+  /* ============ PROJECT PAGE ============ */
+  .proj { display: flex; flex-direction: column; padding-top: 8px; }
+  .proj-head { display: flex; align-items: center; gap: 14px; margin-bottom: 22px; }
+  .proj-ico {
+    width: 46px; height: 46px; border-radius: 14px; flex: none; display: grid; place-items: center;
+    background: rgba(63,191,127,.14); color: var(--g-300);
+  }
+  .proj-ico .ic { width: 24px; height: 24px; }
+  .proj-head h2 {
+    flex: 1; min-width: 0; font-family: 'Fraunces', serif; font-weight: 700; font-size: 1.8rem;
+    letter-spacing: -.01em; overflow-wrap: anywhere;
+  }
+  .proj-label { font-size: .8rem; color: var(--muted); font-weight: 500; margin: 0 0 8px 4px; }
+  .proj-hint { font-size: .8rem; color: #5f8672; margin: 6px 0 0 4px; }
+  textarea.instr {
+    flex: none; width: 100%; min-height: 130px; max-height: none; resize: vertical;
+    background: var(--g-900); border: 1px solid rgba(126,226,168,.18); border-radius: 16px;
+    padding: 14px 16px; font-size: .95rem; line-height: 1.55;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  textarea.instr:focus { border-color: var(--g-400); box-shadow: 0 0 0 4px rgba(63,191,127,.12); }
+  .proj-sub { margin: 28px 0 8px 4px; font-size: .8rem; color: var(--muted); font-weight: 500; }
+  .proj-chats .chat-row {
+    margin: 0 0 6px; height: 52px; padding: 0 8px 0 16px;
+    background: rgba(63,191,127,.05); border: 1px solid var(--line); border-radius: 14px;
+  }
+  .proj-chats .chat-row:hover { background: rgba(63,191,127,.12); }
+  .proj-none { padding: 18px 4px; color: #5f8672; font-size: .92rem; }
 
   /* messages */
   .msg { display: flex; gap: 14px; animation: pop .22s ease-out; }
@@ -246,6 +298,7 @@
     .thread { padding: 8px 14px 12px; }
     .composer { padding: 6px 12px 0; }
     .empty h2 { font-size: 1.7rem; }
+    .proj-head h2 { font-size: 1.5rem; }
   }
 </style>
 </head>
@@ -260,9 +313,12 @@
     </div>
     <button class="nav-item" id="newChat" type="button" data-ic="newchat"><span>New chat</span></button>
     <div class="search-wrap" id="searchWrap" hidden>
-      <input id="search" type="search" placeholder="Search chats" autocomplete="off">
+      <input id="search" type="search" placeholder="Search chats and projects" autocomplete="off">
     </div>
     <div class="chat-list" id="chatList"></div>
+    <div class="side-foot">
+      <a class="discord" href="https://discord.gg/4GU26bkYdm" target="_blank" rel="noopener" data-ic="discord"><span>Join the Discord</span></a>
+    </div>
   </aside>
   <div class="scrim" id="scrim"></div>
 
@@ -297,6 +353,7 @@ const KEY = "eevee_chats_v2";
 const OLD_KEY = "eevee_chat_v1";
 const SIDE_KEY = "eevee_side";
 const MAX_HISTORY = 20;
+const MAX_INSTR = 4000;
 const SUGGESTIONS = ["What can you do?", "Explain radar velocity", "Tell me a fun fact", "Help me with code"];
 
 /* ============ ICONS ============ */
@@ -312,7 +369,11 @@ const ICON = {
   pin: '<path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/>',
   trash: '<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
   arrowup: '<path d="M12 19V5"/><path d="m5 12 7-7 7 7"/>',
-  check: '<path d="M20 6 9 17l-5-5"/>'
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  folder: '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
+  plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+  discord: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
+  out: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11"/>'
 };
 const ic = n => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[n]}</svg>`;
 document.querySelectorAll("[data-ic]").forEach(el => el.insertAdjacentHTML("afterbegin", ic(el.dataset.ic)));
@@ -325,6 +386,8 @@ const searchWrap = $("searchWrap"), searchInput = $("search");
 const isMobile = () => window.innerWidth <= 820;
 
 /* ============ STATE ============ */
+// state: { chats: [{id,title,pinned,messages,updated,projectId?}], projects: [{id,name,instructions,updated}],
+//          active: chatId|null, proj: projectId|null (project page open when active is null) }
 let busy = false;
 let query = "";
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -334,9 +397,13 @@ const titleFrom = t => { t = t.replace(/\s+/g, " ").trim(); return t.length > 40
 function load() {
   try {
     const s = JSON.parse(localStorage.getItem(KEY));
-    if (s && Array.isArray(s.chats)) return s;
+    if (s && Array.isArray(s.chats)) {
+      if (!Array.isArray(s.projects)) s.projects = [];
+      s.proj = s.proj || null;
+      return s;
+    }
   } catch {}
-  const st = { chats: [], active: null };
+  const st = { chats: [], projects: [], active: null, proj: null };
   try {
     const old = JSON.parse(localStorage.getItem(OLD_KEY)) || [];
     if (old.length) {
@@ -350,6 +417,9 @@ function load() {
 }
 let state = load();
 const current = () => state.chats.find(c => c.id === state.active) || null;
+const projById = id => state.projects.find(p => p.id === id) || null;
+const curProj = () => projById(state.proj);
+const projOf = c => (c && c.projectId ? projById(c.projectId) : null);
 function save() {
   state.chats = state.chats.slice(0, 100);
   state.chats.forEach(c => { if (c.messages.length > 100) c.messages = c.messages.slice(-100); });
@@ -415,8 +485,28 @@ function emptyHTML() {
     SUGGESTIONS.map(s => `<button type="button" class="chip">${esc(s)}</button>`).join("")}</div></div>`;
 }
 
+function projectHTML(p) {
+  const chats = state.chats.filter(c => c.projectId === p.id).sort((a, b) => b.updated - a.updated);
+  return `<div class="proj">
+    <div class="proj-head">
+      <div class="proj-ico">${ic("folder")}</div>
+      <h2>${esc(p.name)}</h2>
+      <button type="button" class="icon-btn proj-more" title="Project options">${ic("dots")}</button>
+    </div>
+    <div class="proj-label">Instructions</div>
+    <textarea class="instr" id="instr" maxlength="${MAX_INSTR}" placeholder="Tell Eevee how to behave in this project. Tone, context, rules, anything it should always know…">${esc(p.instructions || "")}</textarea>
+    <div class="proj-hint">Applied to every chat in this project. Saved automatically.</div>
+    <div class="proj-sub">Chats</div>
+    <div class="proj-chats">${
+      chats.length ? chats.map(rowHTML).join("") : `<div class="proj-none">No chats yet. Send a message below to start one.</div>`
+    }</div>
+  </div>`;
+}
+
 function clearEmpty() {
-  if (thread.classList.contains("is-empty")) { thread.classList.remove("is-empty"); thread.innerHTML = ""; }
+  if (thread.classList.contains("is-empty") || thread.classList.contains("is-project")) {
+    thread.classList.remove("is-empty", "is-project"); thread.innerHTML = "";
+  }
 }
 
 function addMessage(role, text, o = {}) {
@@ -454,16 +544,38 @@ function showTyping() {
   return w;
 }
 
+function setHeader() {
+  const c = current();
+  let title = "New chat", place = "Message Eevee…";
+  if (c) {
+    const p = projOf(c);
+    title = p ? `${p.name} / ${c.title}` : c.title;
+    if (p) place = `Message Eevee in ${p.name}…`;
+  } else {
+    const p = curProj();
+    if (p) { title = p.name; place = `Start a chat in ${p.name}…`; }
+  }
+  chatTitle.textContent = title;
+  input.placeholder = place;
+}
+
 function renderThread() {
+  if (state.proj && !curProj()) state.proj = null;
   const c = current();
   thread.innerHTML = "";
-  chatTitle.textContent = c ? c.title : "New chat";
+  thread.classList.remove("is-empty", "is-project");
+  setHeader();
+  if (!c && curProj()) {
+    thread.classList.add("is-project");
+    thread.innerHTML = projectHTML(curProj());
+    log.scrollTop = 0;
+    return;
+  }
   if (!c || !c.messages.length) {
     thread.classList.add("is-empty");
     thread.innerHTML = emptyHTML();
     return;
   }
-  thread.classList.remove("is-empty");
   c.messages.forEach((m, i) => addMessage(m.role === "user" ? "user" : "bot", m.content, { i, last: i === c.messages.length - 1 }));
   log.scrollTop = log.scrollHeight;
 }
@@ -476,15 +588,34 @@ function rowHTML(c) {
   </div>`;
 }
 
+function projRowHTML(p) {
+  const on = state.proj === p.id && !state.active;
+  return `<div class="chat-row proj-row${on ? " active" : ""}" data-pid="${p.id}">
+    ${ic("folder")}<span class="t">${esc(p.name)}</span>
+    <button type="button" class="more" title="Options">${ic("dots")}</button>
+  </div>`;
+}
+
 function renderSidebar() {
   const q = query.trim().toLowerCase();
   let chats = state.chats.slice().sort((a, b) => b.updated - a.updated);
-  if (q) chats = chats.filter(c => c.title.toLowerCase().includes(q) || c.messages.some(m => m.content.toLowerCase().includes(q)));
+  let projects = state.projects.slice().sort((a, b) => b.updated - a.updated);
+  if (q) {
+    chats = chats.filter(c => c.title.toLowerCase().includes(q) || c.messages.some(m => m.content.toLowerCase().includes(q)));
+    projects = projects.filter(p => p.name.toLowerCase().includes(q));
+  } else {
+    chats = chats.filter(c => !projById(c.projectId)); // chats inside a project live on its page
+  }
   const pinned = chats.filter(c => c.pinned), recent = chats.filter(c => !c.pinned);
   let html = "";
+  if (!q || projects.length) {
+    html += `<div class="chat-section sec-row"><span>Projects</span>${
+      q ? "" : `<button type="button" class="sec-btn new-proj" title="New project">${ic("plus")}</button>`}</div>`;
+    html += projects.map(projRowHTML).join("");
+  }
   if (pinned.length) html += `<div class="chat-section">Pinned</div>` + pinned.map(rowHTML).join("");
   if (recent.length) html += `<div class="chat-section">${pinned.length ? "Recent" : "Chats"}</div>` + recent.map(rowHTML).join("");
-  if (!chats.length) html = `<div class="chat-empty">${q ? "No chats found." : "Your chats will show up here."}</div>`;
+  if (!chats.length && !projects.length) html = `<div class="chat-empty">${q ? "Nothing found." : "Your chats will show up here."}</div>`;
   chatList.innerHTML = html;
 }
 
@@ -495,17 +626,34 @@ function setSide(open) {
 }
 
 function selectChat(id) {
-  state.active = id; save();
+  state.active = id; state.proj = null; save();
+  renderThread(); renderSidebar();
+  if (isMobile()) setSide(false);
+}
+
+function openProject(id) {
+  if (busy) return;
+  state.active = null; state.proj = id; save();
   renderThread(); renderSidebar();
   if (isMobile()) setSide(false);
 }
 
 function newChat() {
   if (busy) return;
-  state.active = null; save();
+  state.active = null; state.proj = null; save();
   renderThread(); renderSidebar();
   if (isMobile()) setSide(false);
   input.focus();
+}
+
+function newProject() {
+  if (busy) return;
+  const name = prompt("Project name");
+  if (!name || !name.trim()) return;
+  const p = { id: uid(), name: name.trim().slice(0, 60), instructions: "", updated: Date.now() };
+  state.projects.unshift(p);
+  openProject(p.id);
+  const ta = $("instr"); if (ta) ta.focus();
 }
 
 function closeMenu() {
@@ -513,47 +661,97 @@ function closeMenu() {
   chatList.querySelectorAll(".menu-open").forEach(r => r.classList.remove("menu-open"));
 }
 
-function openMenu(row, btn) {
-  const id = row.dataset.id;
-  const c = state.chats.find(x => x.id === id);
-  if (!c) return;
+function openMenu(kind, id, btn, row) {
   closeMenu();
-  row.classList.add("menu-open");
-  menu.innerHTML = `
-    <button type="button" data-do="pin">${ic("pin")}<span>${c.pinned ? "Unpin" : "Pin"}</span></button>
-    <button type="button" data-do="rename">${ic("newchat")}<span>Rename</span></button>
-    <button type="button" data-do="delete" class="danger">${ic("trash")}<span>Delete</span></button>`;
+  let html = "";
+  if (kind === "project") {
+    if (!projById(id)) return;
+    html = `
+      <button type="button" data-do="pinstr">${ic("newchat")}<span>Edit instructions</span></button>
+      <button type="button" data-do="prename">${ic("newchat")}<span>Rename</span></button>
+      <button type="button" data-do="pdelete" class="danger">${ic("trash")}<span>Delete project</span></button>`;
+  } else {
+    const c = state.chats.find(x => x.id === id);
+    if (!c) return;
+    html = `
+      <button type="button" data-do="pin">${ic("pin")}<span>${c.pinned ? "Unpin" : "Pin"}</span></button>
+      <button type="button" data-do="rename">${ic("newchat")}<span>Rename</span></button>`;
+    const targets = state.projects.filter(p => p.id !== c.projectId);
+    if (targets.length || c.projectId) {
+      html += `<div class="sep"></div><div class="lbl">Project</div>`;
+      html += targets.map(p => `<button type="button" data-do="move" data-pid="${p.id}">${ic("folder")}<span>${esc(p.name)}</span></button>`).join("");
+      if (c.projectId) html += `<button type="button" data-do="unmove">${ic("out")}<span>Remove from project</span></button>`;
+    }
+    html += `<div class="sep"></div><button type="button" data-do="delete" class="danger">${ic("trash")}<span>Delete</span></button>`;
+  }
+  if (row) row.classList.add("menu-open");
+  menu.innerHTML = html;
   menu.dataset.id = id;
+  menu.dataset.kind = kind;
   menu.hidden = false;
   const r = btn.getBoundingClientRect();
   menu.style.left = Math.max(8, Math.min(r.left, window.innerWidth - menu.offsetWidth - 8)) + "px";
-  menu.style.top = Math.min(r.bottom + 4, window.innerHeight - menu.offsetHeight - 8) + "px";
+  menu.style.top = Math.max(8, Math.min(r.bottom + 4, window.innerHeight - menu.offsetHeight - 8)) + "px";
 }
 
 menu.addEventListener("click", e => {
   const b = e.target.closest("button[data-do]");
   if (!b) return;
-  const c = state.chats.find(x => x.id === menu.dataset.id);
-  const what = b.dataset.do;
+  const what = b.dataset.do, id = menu.dataset.id, kind = menu.dataset.kind, pid = b.dataset.pid;
   closeMenu();
+
+  if (kind === "project") {
+    const p = projById(id);
+    if (!p) return;
+    if (what === "pinstr") {
+      openProject(p.id);
+      const ta = $("instr"); if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
+      return;
+    }
+    if (what === "prename") {
+      const t = prompt("Rename project", p.name);
+      if (t && t.trim()) p.name = t.trim().slice(0, 60);
+    } else if (what === "pdelete") {
+      if (!confirm(`Delete project "${p.name}"? Its chats will be kept.`)) return;
+      state.chats.forEach(c => { if (c.projectId === p.id) delete c.projectId; });
+      state.projects = state.projects.filter(x => x.id !== p.id);
+      if (state.proj === p.id) state.proj = null;
+    }
+    save(); renderSidebar(); renderThread();
+    return;
+  }
+
+  const c = state.chats.find(x => x.id === id);
   if (!c) return;
   if (what === "pin") {
     c.pinned = !c.pinned;
   } else if (what === "rename") {
     const t = prompt("Rename chat", c.title);
     if (t && t.trim()) c.title = t.trim().slice(0, 80);
+  } else if (what === "move") {
+    if (projById(pid)) { c.projectId = pid; projById(pid).updated = Date.now(); }
+  } else if (what === "unmove") {
+    delete c.projectId;
   } else if (what === "delete") {
     if (!confirm(`Delete "${c.title}"?`)) return;
     state.chats = state.chats.filter(x => x.id !== c.id);
-    if (state.active === c.id) state.active = null;
+    if (state.active === c.id) { state.active = null; if (c.projectId && projById(c.projectId)) state.proj = c.projectId; }
   }
   save(); renderSidebar(); renderThread();
 });
 
 chatList.addEventListener("click", e => {
+  if (e.target.closest(".new-proj")) { newProject(); return; }
+  const prow = e.target.closest(".proj-row");
+  if (prow) {
+    const more = e.target.closest(".more");
+    if (more) { e.stopPropagation(); openMenu("project", prow.dataset.pid, more, prow); }
+    else openProject(prow.dataset.pid);
+    return;
+  }
   const row = e.target.closest(".chat-row");
   if (!row) return;
-  if (e.target.closest(".more")) { e.stopPropagation(); openMenu(row, e.target.closest(".more")); return; }
+  if (e.target.closest(".more")) { e.stopPropagation(); openMenu("chat", row.dataset.id, e.target.closest(".more"), row); return; }
   selectChat(row.dataset.id);
 });
 
@@ -578,7 +776,11 @@ async function send(text, opts = {}) {
   busy = true; updateSend();
 
   let c = current();
-  if (!c) { c = newChatObj(); state.chats.unshift(c); state.active = c.id; }
+  if (!c) {
+    c = newChatObj();
+    if (curProj()) c.projectId = state.proj; // started from a project page
+    state.chats.unshift(c); state.active = c.id; state.proj = null;
+  }
   clearEmpty();
 
   if (!opts.regen) {
@@ -588,7 +790,9 @@ async function send(text, opts = {}) {
     input.value = ""; autosize();
   }
   c.updated = Date.now();
-  chatTitle.textContent = c.title;
+  const proj = projOf(c);
+  if (proj) proj.updated = c.updated;
+  setHeader();
   save(); renderSidebar();
   const typing = showTyping();
 
@@ -598,10 +802,15 @@ async function send(text, opts = {}) {
       await new Promise(r => setTimeout(r, 700));
       reply = "Preview mode: I'm not connected to my brain yet. Once the Worker URL is set in this file, I'll answer for real.";
     } else {
+      const payload = { messages: c.messages.slice(-MAX_HISTORY) };
+      if (proj && proj.instructions && proj.instructions.trim()) {
+        payload.instructions = proj.instructions.trim().slice(0, MAX_INSTR);
+        payload.project = proj.name;
+      }
       const res = await fetch(WORKER_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: c.messages.slice(-MAX_HISTORY) })
+        body: JSON.stringify(payload)
       });
       if (!res.ok) {
         let msg = res.status === 429 ? "I'm getting a lot of messages right now. Try again in a minute." : `Server error (${res.status})`;
@@ -656,6 +865,12 @@ thread.addEventListener("click", e => {
     send(b.textContent);
   } else if (e.target.closest(".retry")) {
     regenerate();
+  } else if ((b = e.target.closest(".proj-more"))) {
+    e.stopPropagation(); if (state.proj) openMenu("project", state.proj, b, null);
+  } else if ((b = e.target.closest(".proj-chats .chat-row"))) {
+    const more = e.target.closest(".more");
+    if (more) { e.stopPropagation(); openMenu("chat", b.dataset.id, more, b); }
+    else selectChat(b.dataset.id);
   } else if ((b = e.target.closest(".act"))) {
     const act = b.dataset.act;
     if (act === "copy") {
@@ -669,6 +884,15 @@ thread.addEventListener("click", e => {
       regenerate();
     }
   }
+});
+
+// project instructions: save as you type
+thread.addEventListener("input", e => {
+  if (e.target.id !== "instr") return;
+  const p = curProj();
+  if (!p) return;
+  p.instructions = e.target.value.slice(0, MAX_INSTR);
+  save();
 });
 
 function autosize() {
