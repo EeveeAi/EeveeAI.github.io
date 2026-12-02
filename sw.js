@@ -1,7 +1,7 @@
 // Eevee service worker: network-first for the app shell and fonts, cache fallback offline.
 // Chat requests (POST to the Worker) are never touched.
-const V = "eevee-v1";
-const SHELL = ["./", "index.html", "eevee-extras.js", "manifest.webmanifest", "logo.png", "favicon.png"];
+const V = "eevee-v2";
+const SHELL = ["./", "index.html", "eevee-extras.js", "eevee-sync.js", "manifest.webmanifest", "logo.png", "favicon.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(

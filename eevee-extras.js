@@ -211,7 +211,7 @@
   const _fetch = window.fetch.bind(window);
   window.fetch = (u, o = {}) => {
     try {
-      if (WORKER_URL && String(u).startsWith(WORKER_URL) && o.body) {
+      if (WORKER_URL && String(u).startsWith(WORKER_URL) && o.body && !/\/(auth|sync)(\/|$)/.test(String(u))) {
         const c = current();
         if (c && !c.model) { c.model = newModel; save(); }
         const b = JSON.parse(o.body);
